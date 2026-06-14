@@ -148,10 +148,6 @@ docker run --rm --add-host=host.docker.internal:host-gateway -v ${PWD}:/work -w 
 - `promptfoo eval -c promptfooconfig.yaml` covers prompt injection, grounding, tool misuse, and safety.
 - Langfuse exports scores when keys are configured; otherwise the app falls back to local traces and prints that state in eval output.
 
-## Interview Summary
-
-> I designed this as a small agent infrastructure harness, not a chatbot script. New HR operations plug in as operation packs with tool contracts, policy namespaces, risk levels, and eval cases. The agent runs a bounded, observable loop with retries, verification, cost limits, required evidence, persisted human escalation, and regression evals. The MVP is small enough to maintain, but the boundaries are production-shaped.
-
 See also:
 
 - [docs/architecture.md](docs/architecture.md)
