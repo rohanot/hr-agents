@@ -1,0 +1,54 @@
+{
+  "name": "Darwinbox HCM Agent Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "darwinbox-hcm-agent",
+        "responseMode": "responseNode"
+      },
+      "id": "WebhookTrigger",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [280, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8000/api/chat",
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "={\"message\": $json.body.message, \"session_id\": $json.body.session_id || \"n8n-session\", \"employee_id\": $json.body.employee_id || \"E001\"}"
+      },
+      "id": "CallFastAPI",
+      "name": "Call HCM Agent API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [540, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}"
+      },
+      "id": "Respond",
+      "name": "Respond",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [800, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [[{"node": "Call HCM Agent API", "type": "main", "index": 0}]]
+    },
+    "Call HCM Agent API": {
+      "main": [[{"node": "Respond", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

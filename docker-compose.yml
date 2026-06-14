@@ -1,0 +1,72 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: hcm
+      POSTGRES_PASSWORD: hcm
+      POSTGRES_DB: hcm_agent
+    ports:
+      - "5432:5432"
+    volumes:
+      - hcm_pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hcm -d hcm_agent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    command: sh -c "python scripts/seed_policies.py && uvicorn hcm_agent.api:app --host 0.0.0.0 --port 8000"
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      DATABASE_URL: postgresql://hcm:hcm@db:5432/hcm_agent
+      HCM_EMBEDDING_MODEL: ${HCM_EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
+      HCM_ALLOW_EMBEDDING_FALLBACK: ${HCM_ALLOW_EMBEDDING_FALLBACK:-false}
+      HF_HOME: /app/.cache/huggingface
+    ports:
+      - "8000:8000"
+    volumes:
+      - hcm_hf_cache:/app/.cache/huggingface
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  ui:
+    build: .
+    command: streamlit run hcm_agent/ui.py --server.address 0.0.0.0 --server.port 8501
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      API_BASE_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  n8n:
+    image: n8nio/n8n:latest
+    profiles: ["automation"]
+    environment:
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      WEBHOOK_URL: http://localhost:5678/
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  hcm_pgdata:
+  n8n_data:
+  hcm_hf_cache:

@@ -1,0 +1,11 @@
+{
+  "name": "darwinbox-hcm-agent-evals",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "promptfoo": "promptfoo eval -c promptfooconfig.yaml"
+  },
+  "devDependencies": {
+    "promptfoo": "0.121.15"
+  }
+}

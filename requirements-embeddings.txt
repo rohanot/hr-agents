@@ -1,0 +1,5 @@
+# Compatibility note:
+# FastEmbed-backed BGE embeddings are now part of requirements.lock
+# and Docker installs them by default for the real RAG path.
+
+fastembed==0.8.0
